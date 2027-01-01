@@ -24,7 +24,7 @@
     APP_NAME: 'SIPADU',
     APP_FULL_NAME: 'Sistem Persuratan & Arsip Terpadu',
     VERSION: '1.0.0',
-    SCRIPT_URL: 'https://script.google.com/macros/s/AKfycbzgZp5cQNtu6fQ6Gy88yeSXidaefxNNxiUlYIo08xh1-cnrt4RuD6AeQlT7lWIdqgXW6g/exec',
+    SCRIPT_URL: 'https://script.google.com/macros/s/AKfycby5FppxJxLofa1A-NTUVSsWHPWJLtHxCp8WOJrPw2K31RfavQKuY-4v79x-YQbnAZMw6A/exec',
     STORAGE_PREFIX: 'sipadu_'
   };
 </script>
@@ -476,25 +476,16 @@
               </div>
               <div class="upload-grid">
                 <div class="upload-box">
-                  <label class="upload-label">Tanda Tangan (PNG transparan)</label>
+                  <label class="upload-label">Tanda Tangan &amp; Stempel (PNG transparan)<br><small>Disarankan 300 DPI — 945 × 472 px</small></label>
                   <label class="upload-drop" for="fileTtd">
                     <svg class="ico"><use href="#i-upload"/></svg>
                     <span>Pilih gambar</span>
                   </label>
                   <input type="file" id="fileTtd" class="file-input" accept="image/*">
-                  <div class="upload-preview"><img id="prevTtd" alt="Pratinjau tanda tangan"></div>
-                </div>
-                <div class="upload-box">
-                  <label class="upload-label">Stempel Sekolah</label>
-                  <label class="upload-drop" for="fileStempel">
-                    <svg class="ico"><use href="#i-upload"/></svg>
-                    <span>Pilih gambar</span>
-                  </label>
-                  <input type="file" id="fileStempel" class="file-input" accept="image/*">
-                  <div class="upload-preview"><img id="prevStempel" alt="Pratinjau stempel"></div>
+                  <div class="upload-preview"><img id="prevTtd" alt="Pratinjau tanda tangan &amp; stempel"></div>
                 </div>
                 <div class="upload-box upload-box-wide">
-                  <label class="upload-label">Kop Surat (gambar header surat)</label>
+                  <label class="upload-label">Kop Surat (gambar header surat)<br><small>Disarankan 300 DPI — 2008 × 354 px (A4) / 2067 × 354 px (F4)</small></label>
                   <label class="upload-drop" for="fileKop">
                     <svg class="ico"><use href="#i-upload"/></svg>
                     <span>Pilih gambar</span>
@@ -587,6 +578,16 @@
               <div class="form-group">
                 <label for="skLampiran">Lampiran</label>
                 <input type="text" id="skLampiran" class="input" placeholder="Contoh: 1 (satu) lembar">
+              </div>
+              <div class="form-group">
+                <label for="skUkuran">Ukuran Kertas</label>
+                <div class="select-wrap">
+                  <select id="skUkuran" class="input">
+                    <option value="A4">A4 — 21,0 × 29,7 cm</option>
+                    <option value="F4">F4 / Folio — 21,5 × 33,0 cm</option>
+                  </select>
+                  <svg class="ico select-ico"><use href="#i-chevron"/></svg>
+                </div>
               </div>
             </div>
 
