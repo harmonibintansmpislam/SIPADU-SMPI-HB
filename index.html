@@ -1,0 +1,1305 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="description" content="SIPADU - Sistem Persuratan &amp; Arsip Terpadu SMP Islam Harmoni Bintan">
+<meta name="theme-color" content="#7bacdc">
+<title>SIPADU — Sistem Persuratan &amp; Arsip Terpadu</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- ============================================================
+     KONFIGURASI FRONTEND
+     Ganti SCRIPT_URL dengan URL Web App Google Apps Script Anda
+     (Deploy > New deployment > Web app > Anyone)
+     ============================================================ -->
+<script>
+  window.SIPADU_CONFIG = {
+    APP_NAME: 'SIPADU',
+    APP_FULL_NAME: 'Sistem Persuratan & Arsip Terpadu',
+    VERSION: '1.0.0',
+    SCRIPT_URL: 'https://script.google.com/macros/s/AKfycbzgZp5cQNtu6fQ6Gy88yeSXidaefxNNxiUlYIo08xh1-cnrt4RuD6AeQlT7lWIdqgXW6g/exec',
+    STORAGE_PREFIX: 'sipadu_'
+  };
+</script>
+
+<!-- ============================================================
+     SPRITE IKON (SVG, gaya garis / Lucide)
+     ============================================================ -->
+<svg class="svg-sprite" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="i-dashboard" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></symbol>
+  <symbol id="i-folder" viewBox="0 0 24 24"><path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13c0 1.1.9 2 2 2Z"/></symbol>
+  <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M16 13H8"/><path d="M16 17H8"/><path d="M10 9H8"/></symbol>
+  <symbol id="i-send" viewBox="0 0 24 24"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></symbol>
+  <symbol id="i-inbox" viewBox="0 0 24 24"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11Z"/></symbol>
+  <symbol id="i-archive" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="5" rx="1"/><path d="M4 9v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9"/><path d="M10 13h4"/></symbol>
+  <symbol id="i-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13A4 4 0 0 1 16 11"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></symbol>
+  <symbol id="i-settings" viewBox="0 0 24 24"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></symbol>
+  <symbol id="i-logout" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></symbol>
+  <symbol id="i-edit" viewBox="0 0 24 24"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></symbol>
+  <symbol id="i-upload" viewBox="0 0 24 24"><path d="M4 14.9A7 7 0 1 1 15.7 8h1.8a4.5 4.5 0 0 1 2.5 8.2"/><path d="M12 12v9"/><path d="m8 17 4-4 4 4"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></symbol>
+  <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M20 13c0 5-3.5 7.5-8 9-4.5-1.5-8-4-8-9V5l8-3 8 3Z"/><polyline points="9 12 11 14 15 10"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></symbol>
+  <symbol id="i-chart" viewBox="0 0 24 24"><line x1="12" y1="20" x2="12" y2="10"/><line x1="18" y1="20" x2="18" y2="4"/><line x1="6" y1="20" x2="6" y2="16"/></symbol>
+  <symbol id="i-building" viewBox="0 0 24 24"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M9 22v-4h6v4"/><path d="M8 6h.01"/><path d="M12 6h.01"/><path d="M16 6h.01"/><path d="M8 10h.01"/><path d="M12 10h.01"/><path d="M16 10h.01"/><path d="M8 14h.01"/><path d="M12 14h.01"/><path d="M16 14h.01"/></symbol>
+  <symbol id="i-palette" viewBox="0 0 24 24"><circle cx="13.5" cy="6.5" r="1.6"/><circle cx="17.5" cy="10.5" r="1.6"/><circle cx="8.5" cy="7.5" r="1.6"/><circle cx="6.5" cy="12.5" r="1.6"/><path d="M12 2a10 10 0 0 0 0 20c1.1 0 2-.9 2-2 0-.5-.2-1-.5-1.4-.3-.4-.5-.9-.5-1.4 0-1.1.9-2 2-2h2.4A4.6 4.6 0 0 0 22 10.5C22 5.8 17.5 2 12 2Z"/></symbol>
+  <symbol id="i-database" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14c0 1.7 4 3 9 3s9-1.3 9-3V5"/><path d="M3 12c0 1.7 4 3 9 3s9-1.3 9-3"/></symbol>
+  <symbol id="i-chevron" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></symbol>
+  <symbol id="i-word" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="m8 12 1.6 6L12 13l2.4 5L16 12"/></symbol>
+</svg>
+
+<!-- ============================================================
+     HALAMAN LOGIN
+     ============================================================ -->
+<section id="page-login" class="login-page">
+  <div class="login-bg" aria-hidden="true"></div>
+
+  <div class="login-wrap">
+    <aside class="login-brand">
+      <div class="login-brand-top">
+        <img id="loginLogo" class="login-logo" src="" alt="Logo Instansi">
+        <span id="loginBrandName" class="login-brand-name">SIPADU</span>
+      </div>
+      <div class="login-brand-body">
+        <span class="login-instansi" id="loginInstansi">SMP Islam Harmoni Bintan</span>
+        <h1 id="loginTitle">Sistem Persuratan &amp; Arsip Terpadu</h1>
+        <p id="loginQuote">Tertib Administrasi, Tertib Arsip, Tertib Layanan.</p>
+        <ul class="login-features">
+          <li><svg class="ico"><use href="#i-send"/></svg> Penomoran surat otomatis</li>
+          <li><svg class="ico"><use href="#i-archive"/></svg> Arsip digital terpusat</li>
+          <li><svg class="ico"><use href="#i-shield"/></svg> Persetujuan Kepala Sekolah</li>
+        </ul>
+      </div>
+      <div class="login-brand-foot">
+        <span id="loginFooter">SIPADU by One Day Production</span>
+      </div>
+    </aside>
+
+    <div class="login-card glass">
+      <div id="loginLoading" class="login-loading">
+        <span class="spinner"></span>
+        <span>Menghubungkan ke server SIPADU…</span>
+      </div>
+
+      <div id="loginPanel" class="login-panel is-hidden">
+        <div class="login-brand-mobile">
+          <img id="loginLogoMobile" class="login-logo-sm" src="" alt="Logo">
+          <div>
+            <strong id="loginInstansiMobile">SMP Islam Harmoni Bintan</strong>
+            <span>Masuk ke aplikasi SIPADU</span>
+          </div>
+        </div>
+
+        <div class="login-steps">
+          <span class="login-step is-active" data-step="1"><b>1</b> Pilih Peran</span>
+          <span class="login-step" data-step="2"><b>2</b> Kredensial</span>
+        </div>
+
+        <!-- STEP 1 : peran + tahun -->
+        <div id="loginStep1" class="login-step-body">
+          <h2 class="login-h2">Selamat Datang</h2>
+          <p class="login-sub">Pilih peran pengguna dan tahun surat untuk melanjutkan.</p>
+
+          <div class="role-grid" id="loginRoles">
+            <button type="button" class="role-card" data-role="Administrasi">
+              <span class="role-ico"><svg class="ico"><use href="#i-send"/></svg></span>
+              <span class="role-text">
+                <strong>Administrasi</strong>
+                <small>Kelola surat keluar, surat masuk &amp; arsip</small>
+              </span>
+              <span class="role-check"><svg class="ico"><use href="#i-check"/></svg></span>
+            </button>
+            <button type="button" class="role-card" data-role="Kepala Sekolah">
+              <span class="role-ico"><svg class="ico"><use href="#i-shield"/></svg></span>
+              <span class="role-text">
+                <strong>Kepala Sekolah</strong>
+                <small>Tinjau, setujui &amp; pantau arsip surat</small>
+              </span>
+              <span class="role-check"><svg class="ico"><use href="#i-check"/></svg></span>
+            </button>
+          </div>
+
+          <div class="form-group">
+            <label for="loginTahun">Tahun Surat</label>
+            <div class="select-wrap">
+              <select id="loginTahun" class="input"></select>
+              <svg class="ico select-ico"><use href="#i-chevron"/></svg>
+            </div>
+          </div>
+
+          <button type="button" id="btnToStep2" class="btn btn-primary btn-block" disabled>
+            Lanjutkan <svg class="ico"><use href="#i-check"/></svg>
+          </button>
+        </div>
+
+        <!-- STEP 2 : kredensial -->
+        <div id="loginStep2" class="login-step-body is-hidden">
+          <div class="login-role-badge">
+            <span class="chip chip-primary" id="loginRoleBadge">Administrasi</span>
+            <span class="chip" id="loginYearBadge">2027</span>
+            <button type="button" id="btnBackStep" class="link-btn">Ubah</button>
+          </div>
+
+          <h2 class="login-h2">Masuk ke Akun Anda</h2>
+          <p class="login-sub">Gunakan username dan password yang telah diberikan admin.</p>
+
+          <div class="form-group">
+            <label for="loginUsername">Username</label>
+            <div class="input-wrap">
+              <svg class="ico input-ico"><use href="#i-user"/></svg>
+              <input type="text" id="loginUsername" class="input" placeholder="USERNAME" autocomplete="username" spellcheck="false">
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="loginPassword">Password</label>
+            <div class="input-wrap">
+              <svg class="ico input-ico"><use href="#i-lock"/></svg>
+              <input type="password" id="loginPassword" class="input" placeholder="••••••" autocomplete="current-password">
+              <button type="button" id="btnTogglePassword" class="input-action" aria-label="Tampilkan password">
+                <svg class="ico"><use href="#i-eye"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <div id="loginError" class="alert alert-danger is-hidden"></div>
+
+          <button type="button" id="btnLogin" class="btn btn-primary btn-block">
+            <span class="btn-label">Masuk</span>
+            <svg class="ico"><use href="#i-logout"/></svg>
+          </button>
+        </div>
+
+        <div class="login-server">
+          <span id="serverDot" class="dot"></span>
+          <span id="serverText">Memeriksa server…</span>
+          <button type="button" id="btnPingServer" class="link-btn">Periksa ulang</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     SHELL APLIKASI
+     ============================================================ -->
+<div id="app" class="app is-hidden">
+  <div id="sidebarOverlay" class="sidebar-overlay"></div>
+
+  <!-- SIDEBAR -->
+  <aside id="sidebar" class="sidebar">
+    <div class="sidebar-head">
+      <img id="sidebarLogo" class="sidebar-logo" src="" alt="Logo">
+      <div class="sidebar-brand">
+        <strong id="sidebarInstansi">SMP Islam Harmoni Bintan</strong>
+        <span id="sidebarAppName">SIPADU</span>
+      </div>
+      <button type="button" id="btnSidebarClose" class="icon-btn sidebar-close" aria-label="Tutup menu">
+        <svg class="ico"><use href="#i-x"/></svg>
+      </button>
+    </div>
+
+    <nav class="nav" id="navList">
+      <span class="nav-group">Utama</span>
+      <button type="button" class="nav-item is-active" data-page="dashboard">
+        <svg class="ico"><use href="#i-dashboard"/></svg><span>Dashboard</span>
+      </button>
+
+      <span class="nav-group nav-group-admin">Administrasi</span>
+      <button type="button" class="nav-item nav-only-admin" data-page="klasifikasi">
+        <svg class="ico"><use href="#i-folder"/></svg><span>Klasifikasi &amp; Nomor</span>
+      </button>
+      <button type="button" class="nav-item nav-only-admin" data-page="datasurat">
+        <svg class="ico"><use href="#i-building"/></svg><span>Data Surat</span>
+      </button>
+      <button type="button" class="nav-item" data-page="suratkeluar">
+        <svg class="ico"><use href="#i-send"/></svg><span>Surat Keluar</span>
+        <em class="nav-badge is-hidden" id="navBadgeKeluar">0</em>
+      </button>
+      <button type="button" class="nav-item" data-page="suratmasuk">
+        <svg class="ico"><use href="#i-inbox"/></svg><span>Surat Masuk</span>
+      </button>
+      <button type="button" class="nav-item" data-page="arsip">
+        <svg class="ico"><use href="#i-archive"/></svg><span>Arsip Surat</span>
+      </button>
+
+      <span class="nav-group nav-group-admin">Sistem</span>
+      <button type="button" class="nav-item nav-only-admin" data-page="pengguna">
+        <svg class="ico"><use href="#i-users"/></svg><span>Manajemen Pengguna</span>
+      </button>
+      <button type="button" class="nav-item" data-page="pengaturan">
+        <svg class="ico"><use href="#i-settings"/></svg><span>Pengaturan</span>
+      </button>
+    </nav>
+
+    <div class="sidebar-foot">
+      <div class="sidebar-user">
+        <span class="avatar" id="navUserInitial">A</span>
+        <div class="sidebar-user-text">
+          <strong id="navUserName">Administrator</strong>
+          <span id="navUserRole">Administrasi</span>
+        </div>
+      </div>
+      <button type="button" id="btnLogout" class="btn btn-outline btn-block btn-sm">
+        <svg class="ico"><use href="#i-logout"/></svg> Keluar
+      </button>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main">
+    <header class="topbar">
+      <button type="button" id="btnSidebarToggle" class="icon-btn topbar-toggle" aria-label="Buka menu">
+        <svg class="ico"><use href="#i-menu"/></svg>
+      </button>
+      <div class="topbar-title">
+        <h1 id="topbarTitle">Dashboard</h1>
+        <p id="topbarSubtitle">Ringkasan aktivitas persuratan</p>
+      </div>
+      <div class="topbar-actions">
+        <div class="select-wrap select-year">
+          <svg class="ico select-ico-left"><use href="#i-calendar"/></svg>
+          <select id="topbarTahun" class="input" title="Tahun surat aktif"></select>
+          <svg class="ico select-ico"><use href="#i-chevron"/></svg>
+        </div>
+        <div class="user-chip" id="userChip">
+          <span class="avatar" id="userChipInitial">A</span>
+          <div class="user-chip-text">
+            <strong id="userChipName">Administrator</strong>
+            <span id="userChipRole">Administrasi</span>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <div class="content" id="content">
+
+      <!-- ================= DASHBOARD ================= -->
+      <section class="page is-active" id="page-dashboard">
+        <div class="page-head">
+          <div>
+            <h2 class="page-title">Dashboard <span class="chip chip-soft" id="dashTahunLabel">2027</span></h2>
+            <p class="page-sub" id="dashGreeting">Ringkasan data persuratan tahun aktif.</p>
+          </div>
+          <button type="button" id="btnRefreshDashboard" class="btn btn-outline btn-sm">
+            <svg class="ico"><use href="#i-refresh"/></svg> Muat ulang
+          </button>
+        </div>
+
+        <div id="kepsekAlert" class="alert alert-warn is-hidden">
+          <svg class="ico"><use href="#i-bell"/></svg>
+          <span id="kepsekAlertText">—</span>
+        </div>
+
+        <div class="stat-grid">
+          <article class="stat-card stat-primary">
+            <div class="stat-ico"><svg class="ico"><use href="#i-send"/></svg></div>
+            <div class="stat-body">
+              <span class="stat-label">Surat Keluar</span>
+              <strong class="stat-value" id="statKeluar">0</strong>
+              <span class="stat-foot" id="statKeluarFoot">Total tahun ini</span>
+            </div>
+          </article>
+          <article class="stat-card stat-info">
+            <div class="stat-ico"><svg class="ico"><use href="#i-inbox"/></svg></div>
+            <div class="stat-body">
+              <span class="stat-label">Surat Masuk</span>
+              <strong class="stat-value" id="statMasuk">0</strong>
+              <span class="stat-foot" id="statMasukFoot">Total tahun ini</span>
+            </div>
+          </article>
+          <article class="stat-card stat-success">
+            <div class="stat-ico"><svg class="ico"><use href="#i-check"/></svg></div>
+            <div class="stat-body">
+              <span class="stat-label">Disetujui</span>
+              <strong class="stat-value" id="statDisetujui">0</strong>
+              <span class="stat-foot">Surat keluar ACC</span>
+            </div>
+          </article>
+          <article class="stat-card stat-warn">
+            <div class="stat-ico"><svg class="ico"><use href="#i-clock"/></svg></div>
+            <div class="stat-body">
+              <span class="stat-label">Menunggu Tinjauan</span>
+              <strong class="stat-value" id="statMenunggu">0</strong>
+              <span class="stat-foot" id="statDitolakFoot">0 ditolak</span>
+            </div>
+          </article>
+        </div>
+
+        <div class="grid-2">
+          <article class="card">
+            <header class="card-head">
+              <h3><svg class="ico"><use href="#i-chart"/></svg> Surat Keluar per Klasifikasi</h3>
+            </header>
+            <div class="card-body chart-body">
+              <canvas id="chartKlasifikasi" height="230"></canvas>
+              <div id="chartEmpty" class="empty-mini is-hidden">Belum ada data surat keluar.</div>
+            </div>
+          </article>
+
+          <article class="card">
+            <header class="card-head">
+              <h3><svg class="ico"><use href="#i-bell"/></svg> Perlu Ditinjau</h3>
+              <span class="chip chip-warn" id="belumCount">0</span>
+            </header>
+            <div class="card-body list-body" id="listBelumDitinjau">
+              <div class="empty-mini">Tidak ada surat menunggu tinjauan.</div>
+            </div>
+          </article>
+        </div>
+
+        <article class="card">
+          <header class="card-head">
+            <h3><svg class="ico"><use href="#i-clock"/></svg> Aktivitas Terbaru</h3>
+          </header>
+          <div class="card-body list-body" id="listAktivitas">
+            <div class="empty-mini">Belum ada aktivitas.</div>
+          </div>
+        </article>
+      </section>
+
+      <!-- ================= KLASIFIKASI ================= -->
+      <section class="page" id="page-klasifikasi">
+        <div class="page-head">
+          <div>
+            <h2 class="page-title">Klasifikasi &amp; Nomor Surat</h2>
+            <p class="page-sub">Format penomoran: <code id="formatNomorLabel">001.001/SMP-IHB/I/2027</code></p>
+          </div>
+          <button type="button" id="btnTambahKlasifikasi" class="btn btn-primary btn-sm">
+            <svg class="ico"><use href="#i-plus"/></svg> Tambah Klasifikasi
+          </button>
+        </div>
+
+        <article class="card">
+          <header class="card-head">
+            <h3><svg class="ico"><use href="#i-folder"/></svg> Daftar Klasifikasi</h3>
+            <div class="search-box">
+              <svg class="ico"><use href="#i-search"/></svg>
+              <input type="text" id="searchKlasifikasi" class="input" placeholder="Cari kode / nama…">
+            </div>
+          </header>
+          <div class="table-wrap">
+            <table class="table" id="tblKlasifikasi">
+              <thead>
+                <tr><th style="width:90px">Kode</th><th>Nama Klasifikasi</th><th>Deskripsi</th><th class="col-center" style="width:120px">Aksi</th></tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+            <div class="empty-state is-hidden" id="emptyKlasifikasi">
+              <svg class="ico"><use href="#i-folder"/></svg>
+              <p>Belum ada klasifikasi. Tambahkan klasifikasi pertama Anda.</p>
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <!-- ================= DATA SURAT ================= -->
+      <section class="page" id="page-datasurat">
+        <div class="page-head">
+          <div>
+            <h2 class="page-title">Data Surat (Master Template)</h2>
+            <p class="page-sub">Data ini dipakai otomatis pada kop, nomor, dan blok tanda tangan surat.</p>
+          </div>
+        </div>
+
+        <form id="formDataSurat" class="grid-2" autocomplete="off">
+          <article class="card">
+            <header class="card-head"><h3><svg class="ico"><use href="#i-building"/></svg> Identitas Instansi</h3></header>
+            <div class="card-body">
+              <div class="form-group">
+                <label for="dsInstansi">Nama Instansi</label>
+                <input type="text" id="dsInstansi" class="input" placeholder="SMP Islam Harmoni Bintan">
+              </div>
+              <div class="form-group">
+                <label for="dsSingkatan">Singkatan Nama Instansi (untuk nomor surat)</label>
+                <input type="text" id="dsSingkatan" class="input" placeholder="SMP-IHB">
+                <small class="hint">Contoh hasil: 001.001/<b>SMP-IHB</b>/I/2027</small>
+              </div>
+              <div class="form-group">
+                <label for="dsAlamat">Alamat</label>
+                <input type="text" id="dsAlamat" class="input" placeholder="Jl. ... Kabupaten Bintan">
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="dsTelepon">Telepon</label>
+                  <input type="text" id="dsTelepon" class="input" placeholder="0812xxxx">
+                </div>
+                <div class="form-group">
+                  <label for="dsEmail">Email</label>
+                  <input type="text" id="dsEmail" class="input" placeholder="email@sekolah.sch.id">
+                </div>
+              </div>
+              <div class="form-group">
+                <label for="dsWebsite">Website</label>
+                <input type="text" id="dsWebsite" class="input" placeholder="www.sekolah.sch.id">
+              </div>
+            </div>
+          </article>
+
+          <article class="card">
+            <header class="card-head"><h3><svg class="ico"><use href="#i-user"/></svg> Pejabat Penandatangan</h3></header>
+            <div class="card-body">
+              <div class="form-group">
+                <label for="dsNamaKepsek">Nama Kepala Sekolah</label>
+                <input type="text" id="dsNamaKepsek" class="input" placeholder="Nama lengkap &amp; gelar">
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="dsNIKKepsek">NIY / NIK</label>
+                  <input type="text" id="dsNIKKepsek" class="input" placeholder="NIY. 12345">
+                </div>
+                <div class="form-group">
+                  <label for="dsJabatan">Jabatan</label>
+                  <input type="text" id="dsJabatan" class="input" placeholder="Kepala Sekolah">
+                </div>
+              </div>
+              <div class="upload-grid">
+                <div class="upload-box">
+                  <label class="upload-label">Tanda Tangan (PNG transparan)</label>
+                  <label class="upload-drop" for="fileTtd">
+                    <svg class="ico"><use href="#i-upload"/></svg>
+                    <span>Pilih gambar</span>
+                  </label>
+                  <input type="file" id="fileTtd" class="file-input" accept="image/*">
+                  <div class="upload-preview"><img id="prevTtd" alt="Pratinjau tanda tangan"></div>
+                </div>
+                <div class="upload-box">
+                  <label class="upload-label">Stempel Sekolah</label>
+                  <label class="upload-drop" for="fileStempel">
+                    <svg class="ico"><use href="#i-upload"/></svg>
+                    <span>Pilih gambar</span>
+                  </label>
+                  <input type="file" id="fileStempel" class="file-input" accept="image/*">
+                  <div class="upload-preview"><img id="prevStempel" alt="Pratinjau stempel"></div>
+                </div>
+                <div class="upload-box upload-box-wide">
+                  <label class="upload-label">Kop Surat (gambar header surat)</label>
+                  <label class="upload-drop" for="fileKop">
+                    <svg class="ico"><use href="#i-upload"/></svg>
+                    <span>Pilih gambar</span>
+                  </label>
+                  <input type="file" id="fileKop" class="file-input" accept="image/*">
+                  <div class="upload-preview upload-preview-wide"><img id="prevKop" alt="Pratinjau kop surat"></div>
+                </div>
+              </div>
+              <div class="form-actions">
+                <button type="submit" id="btnSimpanDataSurat" class="btn btn-primary">
+                  <svg class="ico"><use href="#i-check"/></svg> Simpan Data Surat
+                </button>
+                <button type="button" id="btnResetDataSurat" class="btn btn-ghost">Muat ulang</button>
+              </div>
+            </div>
+          </article>
+        </form>
+      </section>
+
+      <!-- ================= SURAT KELUAR ================= -->
+      <section class="page" id="page-suratkeluar">
+        <div class="page-head">
+          <div>
+            <h2 class="page-title">Surat Keluar</h2>
+            <p class="page-sub">Buat surat dengan nomor otomatis, unggah file jadi, atau generate template Word.</p>
+          </div>
+        </div>
+
+        <article class="card card-form">
+          <header class="card-head">
+            <h3><svg class="ico"><use href="#i-send"/></svg> Buat Surat Keluar</h3>
+            <div class="segmented" id="modeSwitch">
+              <button type="button" class="segmented-item is-active" data-mode="upload">
+                <svg class="ico"><use href="#i-upload"/></svg> Upload Manual
+              </button>
+              <button type="button" class="segmented-item" data-mode="template">
+                <svg class="ico"><use href="#i-word"/></svg> Generate Template Word
+              </button>
+            </div>
+          </header>
+          <div class="card-body">
+            <div class="form-row">
+              <div class="form-group">
+                <label for="skKlasifikasi">Klasifikasi Surat</label>
+                <div class="select-wrap">
+                  <select id="skKlasifikasi" class="input"></select>
+                  <svg class="ico select-ico"><use href="#i-chevron"/></svg>
+                </div>
+              </div>
+              <div class="form-group">
+                <label for="skTanggal">Tanggal Surat</label>
+                <input type="date" id="skTanggal" class="input">
+              </div>
+              <div class="form-group">
+                <label>Nomor Surat (otomatis)</label>
+                <div class="nomor-preview">
+                  <span id="skNomorPreview">—</span>
+                  <button type="button" id="btnPreviewNomor" class="icon-btn" title="Buat nomor baru">
+                    <svg class="ico"><use href="#i-refresh"/></svg>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="skPerihal">Perihal</label>
+                <input type="text" id="skPerihal" class="input" placeholder="Contoh: Undangan Rapat Pembagian Rapor">
+              </div>
+              <div class="form-group">
+                <label for="skTujuan">Tujuan / Penerima</label>
+                <input type="text" id="skTujuan" class="input" placeholder="Contoh: Orang Tua/Wali Murid Kelas IX">
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="skSifat">Sifat Surat</label>
+                <div class="select-wrap">
+                  <select id="skSifat" class="input">
+                    <option value="Biasa">Biasa</option>
+                    <option value="Penting">Penting</option>
+                    <option value="Segera">Segera</option>
+                    <option value="Sangat Segera">Sangat Segera</option>
+                    <option value="Rahasia">Rahasia</option>
+                  </select>
+                  <svg class="ico select-ico"><use href="#i-chevron"/></svg>
+                </div>
+              </div>
+              <div class="form-group">
+                <label for="skLampiran">Lampiran</label>
+                <input type="text" id="skLampiran" class="input" placeholder="Contoh: 1 (satu) lembar">
+              </div>
+            </div>
+
+            <div class="form-group" id="skIsiWrap">
+              <label for="skIsi">Isi / Body Surat</label>
+              <textarea id="skIsi" class="input" rows="7" placeholder="Tulis isi surat di sini. Setiap baris baru akan menjadi paragraf pada dokumen Word."></textarea>
+            </div>
+
+            <div class="form-group" id="skFileWrap">
+              <label>File Surat Jadi (PDF / DOCX)</label>
+              <div class="dropzone" id="skFileDrop">
+                <svg class="ico"><use href="#i-upload"/></svg>
+                <strong>Klik atau jatuhkan file di sini</strong>
+                <span>Format PDF atau DOC/DOCX, maksimal ± 10 MB</span>
+                <input type="file" id="skFile" class="file-input" accept=".pdf,.doc,.docx">
+              </div>
+              <div class="file-info is-hidden" id="skFileInfo"></div>
+            </div>
+
+            <div class="form-actions">
+              <button type="button" id="btnSimpanSuratKeluar" class="btn btn-primary">
+                <svg class="ico"><use href="#i-check"/></svg> <span id="btnSimpanSKLabel">Simpan Surat</span>
+              </button>
+              <button type="button" id="btnSimpanDownloadWord" class="btn btn-word is-hidden">
+                <svg class="ico"><use href="#i-word"/></svg> Simpan &amp; Download Word
+              </button>
+              <button type="button" id="btnBatalSuratKeluar" class="btn btn-ghost">Reset Form</button>
+            </div>
+          </div>
+        </article>
+
+        <article class="card">
+          <header class="card-head">
+            <h3><svg class="ico"><use href="#i-archive"/></svg> Daftar Surat Keluar</h3>
+            <div class="toolbar">
+              <div class="select-wrap">
+                <select id="filterStatusSK" class="input input-sm">
+                  <option value="">Semua Status</option>
+                  <option value="Menunggu Tinjauan">Menunggu Tinjauan</option>
+                  <option value="Disetujui">Disetujui</option>
+                  <option value="Ditolak">Ditolak</option>
+                </select>
+                <svg class="ico select-ico"><use href="#i-chevron"/></svg>
+              </div>
+              <div class="search-box">
+                <svg class="ico"><use href="#i-search"/></svg>
+                <input type="text" id="searchSuratKeluar" class="input" placeholder="Cari nomor / perihal…">
+              </div>
+            </div>
+          </header>
+          <div class="table-wrap">
+            <table class="table" id="tblSuratKeluar">
+              <thead>
+                <tr>
+                  <th>Nomor Surat</th>
+                  <th>Perihal</th>
+                  <th>Tanggal</th>
+                  <th>Sumber</th>
+                  <th class="col-center">Status</th>
+                  <th class="col-center" style="width:170px">Aksi</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+            <div class="empty-state is-hidden" id="emptySuratKeluar">
+              <svg class="ico"><use href="#i-send"/></svg>
+              <p>Belum ada surat keluar pada tahun ini.</p>
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <!-- ================= SURAT MASUK ================= -->
+      <section class="page" id="page-suratmasuk">
+        <div class="page-head">
+          <div>
+            <h2 class="page-title">Surat Masuk</h2>
+            <p class="page-sub">Catat surat masuk beserta scan dokumennya.</p>
+          </div>
+        </div>
+
+        <article class="card card-form">
+          <header class="card-head"><h3><svg class="ico"><use href="#i-inbox"/></svg> Pencatatan Surat Masuk</h3></header>
+          <div class="card-body">
+            <form id="formSuratMasuk" autocomplete="off">
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="smNomor">Nomor Surat Asal</label>
+                  <input type="text" id="smNomor" class="input" placeholder="Contoh: 421.3/012/DISDIK/2027">
+                </div>
+                <div class="form-group">
+                  <label for="smPengirim">Pengirim / Instansi</label>
+                  <input type="text" id="smPengirim" class="input" placeholder="Contoh: Dinas Pendidikan Kab. Bintan">
+                </div>
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="smTanggalSurat">Tanggal Surat</label>
+                  <input type="date" id="smTanggalSurat" class="input">
+                </div>
+                <div class="form-group">
+                  <label for="smTanggalTerima">Tanggal Diterima</label>
+                  <input type="date" id="smTanggalTerima" class="input">
+                </div>
+                <div class="form-group">
+                  <label for="smSifat">Sifat</label>
+                  <div class="select-wrap">
+                    <select id="smSifat" class="input">
+                      <option value="Biasa">Biasa</option>
+                      <option value="Penting">Penting</option>
+                      <option value="Segera">Segera</option>
+                      <option value="Rahasia">Rahasia</option>
+                    </select>
+                    <svg class="ico select-ico"><use href="#i-chevron"/></svg>
+                  </div>
+                </div>
+              </div>
+              <div class="form-group">
+                <label for="smPerihal">Perihal</label>
+                <input type="text" id="smPerihal" class="input" placeholder="Perihal surat">
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="smLampiran">Lampiran</label>
+                  <input type="text" id="smLampiran" class="input" placeholder="Contoh: 1 berkas">
+                </div>
+                <div class="form-group">
+                  <label for="smKeterangan">Keterangan / Disposisi</label>
+                  <input type="text" id="smKeterangan" class="input" placeholder="Catatan tambahan">
+                </div>
+              </div>
+              <div class="form-group">
+                <label>Scan Surat (PDF / JPG / PNG)</label>
+                <div class="dropzone" id="smFileDrop">
+                  <svg class="ico"><use href="#i-upload"/></svg>
+                  <strong>Klik atau jatuhkan file scan di sini</strong>
+                  <span>Format PDF, JPG, atau PNG, maksimal ± 10 MB</span>
+                  <input type="file" id="smFile" class="file-input" accept=".pdf,.jpg,.jpeg,.png">
+                </div>
+                <div class="file-info is-hidden" id="smFileInfo"></div>
+              </div>
+              <div class="form-actions">
+                <button type="submit" class="btn btn-primary">
+                  <svg class="ico"><use href="#i-check"/></svg> Simpan Surat Masuk
+                </button>
+                <button type="reset" id="btnResetSuratMasuk" class="btn btn-ghost">Reset</button>
+              </div>
+            </form>
+          </div>
+        </article>
+
+        <article class="card">
+          <header class="card-head">
+            <h3><svg class="ico"><use href="#i-archive"/></svg> Daftar Surat Masuk</h3>
+            <div class="search-box">
+              <svg class="ico"><use href="#i-search"/></svg>
+              <input type="text" id="searchSuratMasuk" class="input" placeholder="Cari nomor / pengirim / perihal…">
+            </div>
+          </header>
+          <div class="table-wrap">
+            <table class="table" id="tblSuratMasuk">
+              <thead>
+                <tr>
+                  <th>Nomor Surat</th>
+                  <th>Pengirim</th>
+                  <th>Perihal</th>
+                  <th>Diterima</th>
+                  <th class="col-center" style="width:150px">Berkas</th>
+                  <th class="col-center" style="width:90px">Aksi</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+            <div class="empty-state is-hidden" id="emptySuratMasuk">
+              <svg class="ico"><use href="#i-inbox"/></svg>
+              <p>Belum ada surat masuk pada tahun ini.</p>
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <!-- ================= ARSIP ================= -->
+      <section class="page" id="page-arsip">
+        <div class="page-head">
+          <div>
+            <h2 class="page-title">Arsip Surat</h2>
+            <p class="page-sub">Seluruh surat keluar &amp; masuk dalam satu tabel terpadu.</p>
+          </div>
+          <div class="toolbar">
+            <button type="button" id="btnExportArsip" class="btn btn-outline btn-sm">
+              <svg class="ico"><use href="#i-download"/></svg> Export Data (CSV)
+            </button>
+            <button type="button" id="btnRefreshArsip" class="btn btn-ghost btn-sm">
+              <svg class="ico"><use href="#i-refresh"/></svg> Muat ulang
+            </button>
+          </div>
+        </div>
+
+        <article class="card">
+          <header class="card-head">
+            <h3><svg class="ico"><use href="#i-archive"/></svg> Arsip <span class="chip chip-soft" id="arsipInfo">0 data</span></h3>
+            <div class="toolbar">
+              <div class="select-wrap">
+                <select id="arsipJenis" class="input input-sm">
+                  <option value="semua">Semua Jenis</option>
+                  <option value="keluar">Surat Keluar</option>
+                  <option value="masuk">Surat Masuk</option>
+                </select>
+                <svg class="ico select-ico"><use href="#i-chevron"/></svg>
+              </div>
+              <div class="select-wrap">
+                <select id="arsipStatus" class="input input-sm">
+                  <option value="">Semua Status</option>
+                  <option value="Menunggu Tinjauan">Menunggu Tinjauan</option>
+                  <option value="Disetujui">Disetujui</option>
+                  <option value="Ditolak">Ditolak</option>
+                  <option value="Tercatat">Tercatat</option>
+                </select>
+                <svg class="ico select-ico"><use href="#i-chevron"/></svg>
+              </div>
+              <div class="search-box">
+                <svg class="ico"><use href="#i-search"/></svg>
+                <input type="text" id="searchArsip" class="input" placeholder="Cari arsip…">
+              </div>
+            </div>
+          </header>
+          <div class="table-wrap">
+            <table class="table" id="tblArsip">
+              <thead>
+                <tr>
+                  <th class="col-center" style="width:110px">Jenis</th>
+                  <th>Nomor Surat</th>
+                  <th>Perihal</th>
+                  <th>Tujuan / Pengirim</th>
+                  <th style="width:110px">Tanggal</th>
+                  <th class="col-center">Status</th>
+                  <th class="col-center" style="width:110px">Berkas</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+            <div class="empty-state is-hidden" id="emptyArsip">
+              <svg class="ico"><use href="#i-archive"/></svg>
+              <p>Tidak ada arsip sesuai filter.</p>
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <!-- ================= PENGGUNA ================= -->
+      <section class="page" id="page-pengguna">
+        <div class="page-head">
+          <div>
+            <h2 class="page-title">Manajemen Pengguna</h2>
+            <p class="page-sub">Kelola akun Administrasi &amp; Kepala Sekolah.</p>
+          </div>
+          <button type="button" id="btnTambahUser" class="btn btn-primary btn-sm">
+            <svg class="ico"><use href="#i-plus"/></svg> Tambah Pengguna
+          </button>
+        </div>
+
+        <article class="card">
+          <header class="card-head">
+            <h3><svg class="ico"><use href="#i-users"/></svg> Daftar Akun</h3>
+            <div class="search-box">
+              <svg class="ico"><use href="#i-search"/></svg>
+              <input type="text" id="searchPengguna" class="input" placeholder="Cari username / nama…">
+            </div>
+          </header>
+          <div class="table-wrap">
+            <table class="table" id="tblPengguna">
+              <thead>
+                <tr>
+                  <th>Username</th>
+                  <th>Nama</th>
+                  <th>Peran</th>
+                  <th class="col-center">Status</th>
+                  <th>Dibuat</th>
+                  <th class="col-center" style="width:150px">Aksi</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+            <div class="empty-state is-hidden" id="emptyPengguna">
+              <svg class="ico"><use href="#i-users"/></svg>
+              <p>Belum ada pengguna.</p>
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <!-- ================= PENGATURAN ================= -->
+      <section class="page" id="page-pengaturan">
+        <div class="page-head">
+          <div>
+            <h2 class="page-title">Pengaturan</h2>
+            <p class="page-sub">White-label: ubah identitas, tema, dan penyimpanan aplikasi.</p>
+          </div>
+        </div>
+
+        <!-- Akun (khusus Kepala Sekolah juga tersedia) -->
+        <article class="card">
+          <header class="card-head"><h3><svg class="ico"><use href="#i-lock"/></svg> Akun Saya</h3></header>
+          <div class="card-body">
+            <div class="form-row">
+              <div class="form-group">
+                <label for="acUsername">Username</label>
+                <input type="text" id="acUsername" class="input">
+              </div>
+              <div class="form-group">
+                <label for="acPassword">Password Baru</label>
+                <input type="password" id="acPassword" class="input" placeholder="Kosongkan bila tidak diubah">
+              </div>
+              <div class="form-group">
+                <label for="acPassword2">Ulangi Password</label>
+                <input type="password" id="acPassword2" class="input" placeholder="Ulangi password baru">
+              </div>
+            </div>
+            <div class="form-actions">
+              <button type="button" id="btnSimpanAkun" class="btn btn-primary">
+                <svg class="ico"><use href="#i-check"/></svg> Simpan Akun
+              </button>
+            </div>
+          </div>
+        </article>
+
+        <div id="adminOnlySettings">
+          <article class="card">
+            <header class="card-head"><h3><svg class="ico"><use href="#i-building"/></svg> Branding &amp; Identitas</h3></header>
+            <div class="card-body">
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="setAppName">Nama Aplikasi</label>
+                  <input type="text" id="setAppName" class="input" placeholder="SIPADU">
+                </div>
+                <div class="form-group">
+                  <label for="setAppSubtitle">Tagline / Sub Judul</label>
+                  <input type="text" id="setAppSubtitle" class="input" placeholder="Sistem Persuratan & Arsip Terpadu">
+                </div>
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="setInstansi">Nama Instansi</label>
+                  <input type="text" id="setInstansi" class="input" placeholder="SMP Islam Harmoni Bintan">
+                </div>
+                <div class="form-group">
+                  <label for="setSingkatan">Singkatan Instansi</label>
+                  <input type="text" id="setSingkatan" class="input" placeholder="SMP-IHB">
+                </div>
+              </div>
+              <div class="form-group">
+                <label for="setLoginQuote">Kutipan Halaman Login</label>
+                <input type="text" id="setLoginQuote" class="input">
+              </div>
+              <div class="form-group">
+                <label for="setFooter">Teks Footer</label>
+                <input type="text" id="setFooter" class="input">
+              </div>
+
+              <div class="upload-grid">
+                <div class="upload-box">
+                  <label class="upload-label">Logo / Header Instansi</label>
+                  <label class="upload-drop" for="fileLogo">
+                    <svg class="ico"><use href="#i-upload"/></svg><span>Pilih gambar</span>
+                  </label>
+                  <input type="file" id="fileLogo" class="file-input" accept="image/*">
+                  <div class="upload-preview"><img id="prevLogo" alt="Pratinjau logo"></div>
+                </div>
+                <div class="upload-box">
+                  <label class="upload-label">Background Login</label>
+                  <label class="upload-drop" for="fileBackground">
+                    <svg class="ico"><use href="#i-upload"/></svg><span>Pilih gambar</span>
+                  </label>
+                  <input type="file" id="fileBackground" class="file-input" accept="image/*">
+                  <div class="upload-preview"><img id="prevBackground" alt="Pratinjau background"></div>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <article class="card">
+            <header class="card-head"><h3><svg class="ico"><use href="#i-palette"/></svg> Tema Warna</h3></header>
+            <div class="card-body">
+              <div class="theme-grid">
+                <div class="form-group">
+                  <label for="txtPrimary">Warna Utama</label>
+                  <div class="color-field">
+                    <input type="color" id="pickPrimary" class="color-input">
+                    <input type="text" id="txtPrimary" class="input input-mono">
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label for="txtSecondary">Warna Latar</label>
+                  <div class="color-field">
+                    <input type="color" id="pickSecondary" class="color-input">
+                    <input type="text" id="txtSecondary" class="input input-mono">
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label for="txtAccent">Warna Aksen</label>
+                  <div class="color-field">
+                    <input type="color" id="pickAccent" class="color-input">
+                    <input type="text" id="txtAccent" class="input input-mono">
+                  </div>
+                </div>
+              </div>
+              <div class="preset-row" id="presetTema">
+                <button type="button" class="preset" data-p="#7bacdc" data-s="#ffffff" data-a="#2f6fa8" style="--p:#7bacdc">
+                  <span></span> Biru Lembut
+                </button>
+                <button type="button" class="preset" data-p="#2e7d5b" data-s="#ffffff" data-a="#1f5f45" style="--p:#2e7d5b">
+                  <span></span> Hijau Pesantren
+                </button>
+                <button type="button" class="preset" data-p="#7c3aed" data-s="#ffffff" data-a="#5b21b6" style="--p:#7c3aed">
+                  <span></span> Ungu Modern
+                </button>
+                <button type="button" class="preset" data-p="#c2410c" data-s="#ffffff" data-a="#9a3412" style="--p:#c2410c">
+                  <span></span> Oranye Hangat
+                </button>
+                <button type="button" class="preset" data-p="#0f766e" data-s="#ffffff" data-a="#115e59" style="--p:#0f766e">
+                  <span></span> Teal Elegan
+                </button>
+              </div>
+              <div class="form-actions">
+                <button type="button" id="btnResetTema" class="btn btn-ghost">Kembalikan Tema Default</button>
+              </div>
+            </div>
+          </article>
+
+          <article class="card">
+            <header class="card-head"><h3><svg class="ico"><use href="#i-calendar"/></svg> Tahun Surat</h3></header>
+            <div class="card-body">
+              <div class="inline-form">
+                <input type="number" id="inputTahunBaru" class="input" min="2000" max="2100" placeholder="2028">
+                <button type="button" id="btnTambahTahun" class="btn btn-primary">
+                  <svg class="ico"><use href="#i-plus"/></svg> Tambah Tahun
+                </button>
+              </div>
+              <div class="year-list" id="listTahun"></div>
+            </div>
+          </article>
+
+          <article class="card">
+            <header class="card-head"><h3><svg class="ico"><use href="#i-database"/></svg> Penyimpanan &amp; Database</h3></header>
+            <div class="card-body">
+              <div class="form-group">
+                <label for="setDriveFolder">Link Folder Google Drive Penyimpanan</label>
+                <input type="text" id="setDriveFolder" class="input" placeholder="https://drive.google.com/drive/folders/…">
+                <small class="hint">Tempelkan link folder Google Drive. Pastikan folder dapat diakses oleh akun pemilik script.</small>
+              </div>
+              <div class="form-actions">
+                <button type="button" id="btnCekDatabase" class="btn btn-outline">
+                  <svg class="ico"><use href="#i-refresh"/></svg> Cek Koneksi Database
+                </button>
+                <button type="button" id="btnInitDatabase" class="btn btn-outline">
+                  <svg class="ico"><use href="#i-database"/></svg> Inisialisasi / Perbaiki Database
+                </button>
+                <a href="#" id="linkDatabase" class="btn btn-ghost is-hidden" target="_blank" rel="noopener">Buka Spreadsheet</a>
+                <a href="#" id="linkFolder" class="btn btn-ghost is-hidden" target="_blank" rel="noopener">Buka Folder Drive</a>
+              </div>
+              <div class="db-status" id="dbStatus">
+                <span class="dot"></span><span id="dbStatusText">Belum diperiksa.</span>
+              </div>
+            </div>
+          </article>
+
+          <article class="card">
+            <header class="card-head"><h3><svg class="ico"><use href="#i-settings"/></svg> Koneksi API (SCRIPT_URL)</h3></header>
+            <div class="card-body">
+              <div class="form-group">
+                <label for="setScriptUrl">URL Web App Google Apps Script</label>
+                <input type="text" id="setScriptUrl" class="input input-mono" placeholder="https://script.google.com/macros/s/…/exec">
+                <small class="hint">Digunakan saat frontend dipindahkan ke domain/hosting lain. Tersimpan di perangkat ini.</small>
+              </div>
+              <div class="form-actions">
+                <button type="button" id="btnSimpanScriptUrl" class="btn btn-primary">
+                  <svg class="ico"><use href="#i-check"/></svg> Simpan URL
+                </button>
+              </div>
+            </div>
+          </article>
+
+          <article class="card">
+            <header class="card-head"><h3><svg class="ico"><use href="#i-download"/></svg> Export Data</h3></header>
+            <div class="card-body">
+              <p class="muted">Unduh rekapitulasi surat keluar &amp; surat masuk untuk tahun aktif dalam format CSV (dapat dibuka di Microsoft Excel).</p>
+              <div class="form-actions">
+                <button type="button" id="btnExportData" class="btn btn-primary">
+                  <svg class="ico"><use href="#i-download"/></svg> Download Semua Data Tahun Aktif
+                </button>
+              </div>
+            </div>
+          </article>
+        </div>
+
+        <div class="form-actions form-actions-sticky">
+          <button type="button" id="btnSimpanPengaturan" class="btn btn-primary btn-lg">
+            <svg class="ico"><use href="#i-check"/></svg> Simpan Semua Pengaturan
+          </button>
+        </div>
+      </section>
+
+    </div><!-- /content -->
+  </main>
+</div><!-- /app -->
+
+<!-- ============================================================
+     MODAL: KLASIFIKASI
+     ============================================================ -->
+<div class="modal-backdrop is-hidden" id="modalKlasifikasi" data-modal>
+  <div class="modal modal-sm">
+    <header class="modal-head">
+      <h3 id="klasifikasiTitle">Tambah Klasifikasi</h3>
+      <button type="button" class="icon-btn" data-close aria-label="Tutup"><svg class="ico"><use href="#i-x"/></svg></button>
+    </header>
+    <form id="formKlasifikasi" class="modal-body" autocomplete="off">
+      <input type="hidden" id="klId">
+      <div class="form-group">
+        <label for="klKode">Kode Klasifikasi</label>
+        <input type="text" id="klKode" class="input input-mono" placeholder="Otomatis (001)">
+        <small class="hint">Kosongkan untuk kode otomatis.</small>
+      </div>
+      <div class="form-group">
+        <label for="klNama">Nama Klasifikasi</label>
+        <input type="text" id="klNama" class="input" placeholder="Contoh: Surat Undangan" required>
+      </div>
+      <div class="form-group">
+        <label for="klDeskripsi">Deskripsi</label>
+        <input type="text" id="klDeskripsi" class="input" placeholder="Keterangan singkat">
+      </div>
+      <div class="form-group">
+        <label for="klTahun">Tahun Berlaku</label>
+        <div class="select-wrap">
+          <select id="klTahun" class="input"></select>
+          <svg class="ico select-ico"><use href="#i-chevron"/></svg>
+        </div>
+      </div>
+      <footer class="modal-foot">
+        <button type="button" class="btn btn-ghost" data-close>Batal</button>
+        <button type="submit" class="btn btn-primary"><svg class="ico"><use href="#i-check"/></svg> Simpan</button>
+      </footer>
+    </form>
+  </div>
+</div>
+
+<!-- ============================================================
+     MODAL: PENGGUNA
+     ============================================================ -->
+<div class="modal-backdrop is-hidden" id="modalUser" data-modal>
+  <div class="modal modal-sm">
+    <header class="modal-head">
+      <h3 id="userTitle">Tambah Pengguna</h3>
+      <button type="button" class="icon-btn" data-close aria-label="Tutup"><svg class="ico"><use href="#i-x"/></svg></button>
+    </header>
+    <form id="formUser" class="modal-body" autocomplete="off">
+      <input type="hidden" id="usId">
+      <div class="form-row">
+        <div class="form-group">
+          <label for="usUsername">Username</label>
+          <input type="text" id="usUsername" class="input input-mono" placeholder="USERNAME" required>
+        </div>
+        <div class="form-group">
+          <label for="usNama">Nama Lengkap</label>
+          <input type="text" id="usNama" class="input" placeholder="Nama pengguna">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label for="usRole">Peran</label>
+          <div class="select-wrap">
+            <select id="usRole" class="input">
+              <option value="Administrasi">Administrasi</option>
+              <option value="Kepala Sekolah">Kepala Sekolah</option>
+            </select>
+            <svg class="ico select-ico"><use href="#i-chevron"/></svg>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="usNIP">NIP / NIY</label>
+          <input type="text" id="usNIP" class="input" placeholder="Opsional">
+        </div>
+      </div>
+      <div class="form-group">
+        <label for="usPassword">Password</label>
+        <input type="text" id="usPassword" class="input" placeholder="Kosongkan bila tidak diubah">
+      </div>
+      <div class="form-group">
+        <label class="switch">
+          <input type="checkbox" id="usAktif" checked>
+          <span class="switch-track"><span class="switch-thumb"></span></span>
+          <span class="switch-label">Akun aktif (dapat login)</span>
+        </label>
+      </div>
+      <footer class="modal-foot">
+        <button type="button" class="btn btn-ghost" data-close>Batal</button>
+        <button type="submit" class="btn btn-primary"><svg class="ico"><use href="#i-check"/></svg> Simpan</button>
+      </footer>
+    </form>
+  </div>
+</div>
+
+<!-- ============================================================
+     MODAL: PRATINJAU BERKAS
+     ============================================================ -->
+<div class="modal-backdrop is-hidden" id="modalPreview" data-modal>
+  <div class="modal modal-lg">
+    <header class="modal-head">
+      <div>
+        <h3 id="previewTitle">Pratinjau Berkas</h3>
+        <p class="modal-sub" id="previewMeta"></p>
+      </div>
+      <button type="button" class="icon-btn" data-close aria-label="Tutup"><svg class="ico"><use href="#i-x"/></svg></button>
+    </header>
+    <div class="modal-body modal-body-flush">
+      <div class="preview-frame-wrap">
+        <iframe id="previewFrame" class="preview-frame" title="Pratinjau berkas"></iframe>
+        <div id="previewFallback" class="empty-state is-hidden">
+          <svg class="ico"><use href="#i-file"/></svg>
+          <p>Pratinjau tidak tersedia untuk berkas ini.</p>
+          <a href="#" id="previewFallbackLink" class="btn btn-outline btn-sm" target="_blank" rel="noopener">
+            <svg class="ico"><use href="#i-download"/></svg> Buka di tab baru
+          </a>
+        </div>
+      </div>
+    </div>
+    <footer class="modal-foot">
+      <button type="button" class="btn btn-ghost" data-close>Tutup</button>
+      <a href="#" id="previewLink" class="btn btn-outline" target="_blank" rel="noopener">
+        <svg class="ico"><use href="#i-eye"/></svg> Buka
+      </a>
+      <a href="#" id="previewDownload" class="btn btn-primary" target="_blank" rel="noopener">
+        <svg class="ico"><use href="#i-download"/></svg> Download
+      </a>
+    </footer>
+  </div>
+</div>
+
+<!-- ============================================================
+     MODAL: TINJAU SURAT KELUAR
+     ============================================================ -->
+<div class="modal-backdrop is-hidden" id="modalReview" data-modal>
+  <div class="modal">
+    <header class="modal-head">
+      <h3>Tinjau Surat Keluar</h3>
+      <button type="button" class="icon-btn" data-close aria-label="Tutup"><svg class="ico"><use href="#i-x"/></svg></button>
+    </header>
+    <div class="modal-body">
+      <div class="detail-list">
+        <div class="detail-row"><span>Nomor Surat</span><strong id="reviewNomor">—</strong></div>
+        <div class="detail-row"><span>Perihal</span><strong id="reviewPerihal">—</strong></div>
+        <div class="detail-row"><span>Tujuan</span><strong id="reviewTujuan">—</strong></div>
+        <div class="detail-row"><span>Tanggal Surat</span><strong id="reviewTanggal">—</strong></div>
+        <div class="detail-row"><span>Status</span><strong id="reviewStatus">—</strong></div>
+        <div class="detail-row is-hidden" id="reviewCatatanRow"><span>Catatan</span><strong id="reviewCatatanLama">—</strong></div>
+      </div>
+      <div class="form-group">
+        <label for="reviewCatatan">Catatan / Disposisi (opsional)</label>
+        <textarea id="reviewCatatan" class="input" rows="3" placeholder="Contoh: Disetujui, lanjutkan distribusi."></textarea>
+      </div>
+      <div class="form-group is-hidden" id="reviewIsiWrap">
+        <label>Isi Surat</label>
+        <div class="letter-preview" id="reviewIsi"></div>
+      </div>
+    </div>
+    <footer class="modal-foot modal-foot-split">
+      <button type="button" class="btn btn-ghost" data-close>Tutup</button>
+      <div class="form-actions">
+        <button type="button" id="btnTolak" class="btn btn-danger">
+          <svg class="ico"><use href="#i-x"/></svg> Tolak
+        </button>
+        <button type="button" id="btnSetujui" class="btn btn-success">
+          <svg class="ico"><use href="#i-check"/></svg> Setujui / ACC
+        </button>
+      </div>
+    </footer>
+  </div>
+</div>
+
+<!-- ============================================================
+     MODAL: KONFIRMASI
+     ============================================================ -->
+<div class="modal-backdrop is-hidden" id="modalConfirm" data-modal>
+  <div class="modal modal-xs">
+    <header class="modal-head">
+      <h3 id="confirmTitle">Konfirmasi</h3>
+      <button type="button" class="icon-btn" data-close aria-label="Tutup"><svg class="ico"><use href="#i-x"/></svg></button>
+    </header>
+    <div class="modal-body">
+      <p id="confirmMessage">Apakah Anda yakin?</p>
+    </div>
+    <footer class="modal-foot">
+      <button type="button" class="btn btn-ghost" data-close>Batal</button>
+      <button type="button" id="btnConfirmYes" class="btn btn-danger">Ya, Lanjutkan</button>
+    </footer>
+  </div>
+</div>
+
+<!-- ============================================================
+     LOADER & TOAST
+     ============================================================ -->
+<div class="loader-overlay is-hidden" id="loaderOverlay">
+  <div class="loader-card">
+    <span class="spinner spinner-lg"></span>
+    <p id="loaderText">Memproses data…</p>
+  </div>
+</div>
+
+<div class="toast-wrap" id="toastWrap" aria-live="polite"></div>
+
+<noscript>
+  <div class="noscript">Aplikasi SIPADU membutuhkan JavaScript aktif pada browser Anda.</div>
+</noscript>
+
+<script src="app.js"></script>
+</body>
+</html>
