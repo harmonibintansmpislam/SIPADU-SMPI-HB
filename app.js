@@ -45,6 +45,15 @@
     'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
   var BULAN_ROMAWI = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII'];
 
+  /* Ukuran kertas & dimensi gambar surat.
+     Dimensi px mengikuti standar 300 DPI lalu dikonversi ke cm untuk dokumen Word:
+     kop A4 = 2008 x 354 px (17,00 x 3,00 cm) | kop F4 = 2067 x 354 px (17,50 x 3,00 cm)
+     tanda tangan + stempel = 945 x 472 px (8,00 x 4,00 cm) */
+  var PAPER = {
+    A4: { size: '21.0cm 29.7cm', kopW: 17.00, kopH: 3.00, ttdW: 8.00, ttdH: 4.00 },
+    F4: { size: '21.5cm 33.0cm', kopW: 17.50, kopH: 3.00, ttdW: 8.00, ttdH: 4.00 }
+  };
+
   var PAGE_META = {
     dashboard: ['Dashboard', 'Ringkasan aktivitas persuratan'],
     klasifikasi: ['Klasifikasi & Nomor Surat', 'Kelola kode klasifikasi dan format penomoran'],
@@ -70,8 +79,9 @@
     arsip: [],
     mode: 'upload',           /* upload | template */
     tempFiles: { sk: null, sm: null },
-    dsFiles: { ttd: null, stempel: null, kop: null },
+    dsFiles: { ttd: null, kop: null },
     brandFiles: { logo: null, background: null },
+    brandImages: { logo: '', background: '' },
     reviewID: null,
     confirmCb: null,
     currentPage: 'dashboard'
@@ -401,7 +411,7 @@
     root.style.setProperty('--text-color', textColor);
     root.style.setProperty('--soft', settings.themeSoft || hexToRgba(primary, 0.07));
 
-    var bg = settings.backgroundUrl || '';
+    var bg = state.brandImages.background || settings.backgroundUrl || '';
     root.style.setProperty('--bg-login', bg ? 'url("' + bg + '")' : 'none');
     document.body.style.background = secondary;
   }
@@ -411,7 +421,7 @@
     var appName = settings.appName || 'SIPADU';
     var appSubtitle = settings.appSubtitle || (CFG.APP_FULL_NAME || 'Sistem Persuratan & Arsip Terpadu');
     var instansi = settings.instansiNama || 'Nama Instansi';
-    var logo = settings.logoUrl || '';
+    var logo = state.brandImages.logo || settings.logoUrl || '';
     var logoId = settings.logoId || '';
 
     document.title = appName + ' — ' + appSubtitle;
@@ -441,6 +451,20 @@
   function setText(sel, value) {
     var el = $(sel);
     if (el) el.textContent = value === undefined || value === null ? '' : String(value);
+  }
+
+  /* Mengambil logo & background sebagai data URL dari server agar pasti tampil
+     (URL langsung Google Drive sering diblokir browser). */
+  function loadBrandImages() {
+    if (!apiConfigured()) return Promise.resolve(false);
+    return api('getBranding', {}, { silent: true })
+      .then(function (res) {
+        state.brandImages = (res && res.images) ? res.images : { logo: '', background: '' };
+        applyTheme(state.settings);
+        applyBranding(state.settings);
+        return true;
+      })
+      .catch(function () { return false; });
   }
 
   /* ==========================================================
@@ -488,6 +512,7 @@
         lsSet('years', state.years);
         applyTheme(state.settings);
         applyBranding(state.settings);
+        loadBrandImages();
         renderYearOptions($('#loginTahun'), loginState.tahun || state.years[state.years.length - 1]);
         renderYearOptions($('#klTahun'), state.tahun);
         if (dot) dot.className = 'dot is-on';
@@ -747,6 +772,19 @@
       .catch(function (err) {
         toast('error', 'Gagal memuat dashboard', err.message);
       });
+  }
+
+  /* Menyegarkan badge notifikasi "belum ditinjau" tanpa memuat ulang seluruh dashboard. */
+  function refreshNotif() {
+    return api('getDashboard', { tahun: state.tahun }, { silent: true })
+      .then(function (res) {
+        var n = (res.belumDitinjau || []).length;
+        var badge = $('#navBadgeKeluar');
+        if (badge) { badge.textContent = n; badge.classList.toggle('is-hidden', n === 0); }
+        var c = $('#belumCount');
+        if (c) c.textContent = n;
+      })
+      .catch(function () {});
   }
 
   function renderBelumDitinjau(list) {
@@ -1016,8 +1054,7 @@
         $('#dsEmail').value = d.Email || '';
         $('#dsWebsite').value = d.Website || '';
 
-        setImage('#prevTtd', driveImage(d.TtdUrl, d.TtdId, 500));
-        setImage('#prevStempel', driveImage(d.StempelUrl, d.StempelId, 500));
+        setImage('#prevTtd', driveImage(d.TtdUrl || d.StempelUrl, d.TtdId || d.StempelId, 500));
         setImage('#prevKop', driveImage(d.KopUrl, d.KopId, 900));
       })
       .catch(function (err) { toast('error', 'Gagal memuat data surat', err.message); });
@@ -1043,7 +1080,7 @@
       readFileAsBase64(file, function (data) {
         if (!data) return;
         state.dsFiles[key] = data;
-        var preview = { ttd: '#prevTtd', stempel: '#prevStempel', kop: '#prevKop' }[key];
+        var preview = { ttd: '#prevTtd', kop: '#prevKop' }[key];
         var img = $(preview);
         if (img) {
           img.src = 'data:' + data.mimeType + ';base64,' + data.dataBase64;
@@ -1071,7 +1108,6 @@
 
     Promise.all([
       uploadDataSuratImage('ttd', state.dsFiles.ttd),
-      uploadDataSuratImage('stempel', state.dsFiles.stempel),
       uploadDataSuratImage('kop', state.dsFiles.kop)
     ]).then(function (files) {
       var payload = {
@@ -1086,13 +1122,12 @@
         Website: $('#dsWebsite').value
       };
       if (files[0]) { payload.TtdId = files[0].id; payload.TtdUrl = files[0].url; }
-      if (files[1]) { payload.StempelId = files[1].id; payload.StempelUrl = files[1].url; }
-      if (files[2]) { payload.KopId = files[2].id; payload.KopUrl = files[2].url; }
+      if (files[1]) { payload.KopId = files[1].id; payload.KopUrl = files[1].url; }
 
       return api('saveDataSurat', payload, { loaderText: 'Menyimpan data surat…' });
     })
       .then(function (res) {
-        state.dsFiles = { ttd: null, stempel: null, kop: null };
+        state.dsFiles = { ttd: null, kop: null };
         toast('success', 'Tersimpan', res.message);
         return api('getSettings', {}, { silent: true });
       })
@@ -1209,6 +1244,7 @@
       tujuan: $('#skTujuan').value,
       sifat: $('#skSifat').value,
       lampiran: $('#skLampiran').value,
+      ukuranKertas: ($('#skUkuran') && $('#skUkuran').value) || 'A4',
       isiSurat: $('#skIsi').value,
       user: state.user ? state.user.Username : 'Administrasi'
     };
@@ -1255,6 +1291,7 @@
       toast('success', 'Berhasil', res.message);
       resetSuratKeluarForm();
       loadSuratKeluar();
+      refreshNotif();
     })
       .catch(function (err) { toast('error', 'Gagal menyimpan', err.message); })
       .finally(function () { btn.disabled = false; });
@@ -1275,6 +1312,7 @@
       .then(function () {
         resetSuratKeluarForm();
         loadSuratKeluar();
+        refreshNotif();
       })
       .catch(function (err) { toast('error', 'Gagal membuat dokumen', err.message); })
       .finally(function () { btn.disabled = false; });
@@ -1325,7 +1363,7 @@
         closeModal('#modalReview');
         toast('success', 'Tinjauan tersimpan', res.message);
         loadSuratKeluar();
-        if (state.currentPage === 'dashboard') loadDashboard();
+        if (state.currentPage === 'dashboard') { loadDashboard(); } else { refreshNotif(); }
       })
       .catch(function (err) { toast('error', 'Gagal menyimpan tinjauan', err.message); })
       .finally(function () { btn.disabled = false; });
@@ -1337,6 +1375,7 @@
         .then(function (res) {
           toast('success', 'Terhapus', res.message);
           loadSuratKeluar();
+          if (state.currentPage === 'dashboard') { loadDashboard(); } else { refreshNotif(); }
         })
         .catch(function (err) { toast('error', 'Gagal menghapus', err.message); });
     });
@@ -1354,26 +1393,28 @@
     var ds = assets.dataSurat || {};
     var st = assets.settings || state.settings || {};
     var images = assets.images || {};
+    var paper = PAPER[String(rec.UkuranKertas || 'A4').toUpperCase()] || PAPER.A4;
 
     var kopHtml = images.kop
-      ? '<div class="kop"><img src="' + images.kop + '" alt="Kop Surat"/></div>'
+      ? '<div class="kop"><img src="' + images.kop + '" alt="Kop Surat" ' +
+        'style="width:' + paper.kopW + 'cm;height:' + paper.kopH + 'cm;"/></div>'
       : '<div class="kop-fallback"><h3>' + escapeHtml(ds.NamaInstansi || st.instansiNama || '') + '</h3>' +
-      '<p>' + escapeHtml(ds.AlamatInstansi || '') + '</p></div>';
+        '<p>' + escapeHtml(ds.AlamatInstansi || '') + '</p></div>';
 
     var paragraphs = String(rec.IsiSurat || '').split(/\r?\n/).map(function (line) {
-      var t = line.trim();
-      return t ? '<p class="body-p">' + escapeHtml(t) + '</p>' : '<p class="body-p">&nbsp;</p>';
+      return '<p>' + (line.trim() ? escapeHtml(line) : '&nbsp;') + '</p>';
     }).join('');
 
-    if (!paragraphs) {
-      paragraphs = '<p class="body-p">Sehubungan dengan hal tersebut di atas, kami mengharapkan ' +
-        'kehadiran/partisipasi Bapak/Ibu/Saudara pada kegiatan yang akan dilaksanakan.</p>' +
-        '<p class="body-p">Demikian surat ini kami sampaikan, atas perhatian dan kerja samanya ' +
-        'kami ucapkan terima kasih.</p>';
+    if (!String(rec.IsiSurat || '').trim()) {
+      paragraphs = '<p>Sehubungan dengan hal tersebut di atas, kami mengharapkan kehadiran/partisipasi ' +
+        'Bapak/Ibu/Saudara pada kegiatan yang akan dilaksanakan.</p>' +
+        '<p>Demikian surat ini kami sampaikan, atas perhatian dan kerja samanya kami ucapkan terima kasih.</p>';
     }
 
-    var ttdImg = images.ttd ? '<div class="ttd-img"><img src="' + images.ttd + '" alt="Tanda Tangan"/></div>' : '';
-    var stempelImg = images.stempel ? '<div class="stempel-img"><img src="' + images.stempel + '" alt="Stempel"/></div>' : '';
+    var ttdHtml = images.ttd
+      ? '<div class="ttd-space"><img src="' + images.ttd + '" alt="Tanda Tangan &amp; Stempel" ' +
+        'style="width:' + paper.ttdW + 'cm;height:' + paper.ttdH + 'cm;"/></div>'
+      : '<div class="ttd-space"></div>';
 
     return '<html xmlns:o="urn:schemas-microsoft-com:office:office" ' +
       'xmlns:w="urn:schemas-microsoft-com:office:word" ' +
@@ -1382,57 +1423,61 @@
       '<!--[if gte mso 9]><xml><w:WordDocument><w:View>Print</w:View><w:Zoom>100</w:Zoom>' +
       '<w:DoNotOptimizeForBrowser/></w:WordDocument></xml><![endif]-->' +
       '<style>' +
-      '@page { size: 21.0cm 29.7cm; margin: 2.0cm 2.5cm 2.0cm 2.5cm; }' +
-      'body { font-family: "Times New Roman", serif; font-size: 12pt; line-height: 1.5; color: #000; }' +
+      '@page Section1 { size: ' + paper.size + '; margin: 2.0cm 2.0cm 2.0cm 2.0cm; mso-page-orientation: portrait; }' +
       'div.Section1 { page: Section1; }' +
-      '.kop { text-align: center; margin-bottom: 6pt; }' +
-      '.kop img { width: 100%; max-width: 16cm; }' +
-      '.kop-fallback { text-align: center; border-bottom: 2pt solid #000; padding-bottom: 6pt; margin-bottom: 10pt; }' +
+      'body { font-family: "Times New Roman", Times, serif; font-size: 12pt; line-height: 1.4; color: #000; }' +
+      'p { margin: 0; }' +
+      '.kop { text-align: center; margin: 0; }' +
+      '.kop img { width: ' + paper.kopW + 'cm; height: ' + paper.kopH + 'cm; }' +
+      '.kop-fallback { text-align: center; border-bottom: 2pt solid #000; padding-bottom: 6pt; margin-bottom: 12pt; }' +
       '.kop-fallback h3 { margin: 0; font-size: 16pt; text-transform: uppercase; }' +
       '.kop-fallback p { margin: 2pt 0 0; font-size: 10pt; }' +
-      '.identitas { width: 100%; border-collapse: collapse; margin-top: 10pt; font-size: 12pt; }' +
-      '.identitas td { vertical-align: top; padding: 0; }' +
-      '.identitas .lbl { width: 2.6cm; }' +
-      '.identitas .sep { width: 0.4cm; }' +
-      '.judul-surat { text-align: center; font-weight: bold; text-transform: uppercase; ' +
-      'text-decoration: underline; margin: 14pt 0 4pt; letter-spacing: .5pt; }' +
-      '.nomor-surat { text-align: center; margin: 0 0 14pt; }' +
-      '.kepada { margin: 0 0 10pt; }' +
-      '.body-p { margin: 0 0 10pt; text-align: justify; text-indent: 0; }' +
-      '.ttd-table { width: 100%; border-collapse: collapse; margin-top: 22pt; }' +
-      '.ttd-cell { width: 8cm; text-align: left; vertical-align: top; }' +
-      '.ttd-space { height: 1.9cm; position: relative; }' +
-      '.ttd-img { position: absolute; left: 0; top: 0; }' +
-      '.ttd-img img { height: 1.8cm; }' +
-      '.stempel-img { position: absolute; left: 1.6cm; top: 0.1cm; opacity: .9; }' +
-      '.stempel-img img { height: 2.1cm; }' +
-      '.nama-ttd { font-weight: bold; text-decoration: underline; margin: 0; }' +
-      '.nip-ttd { margin: 0; }' +
-      '.tembusan { margin-top: 26pt; font-size: 11pt; }' +
-      '.tembusan-title { font-weight: bold; text-decoration: underline; margin: 0 0 4pt; }' +
+      '.meta { width: 100%; border-collapse: collapse; margin: 12pt 0 0; font-size: 12pt; }' +
+      '.meta td { vertical-align: top; padding: 0; line-height: 1.45; }' +
+      '.meta .lbl { width: 2.5cm; }' +
+      '.meta .sep { width: 0.3cm; }' +
+      '.meta .tanggal { text-align: right; }' +
+      '.judul { text-align: center; font-weight: bold; text-transform: uppercase; text-decoration: underline; ' +
+      'margin: 14pt 0 2pt; letter-spacing: .5pt; }' +
+      '.nomor { text-align: center; margin: 0 0 16pt; }' +
+      '.kepada { margin: 0 0 14pt; line-height: 1.45; }' +
+      '.isi p { margin: 0 0 9pt; text-align: justify; line-height: 1.45; }' +
+      '.ttd-wrap { width: 100%; border-collapse: collapse; margin-top: 10pt; }' +
+      '.ttd-wrap .left { width: 55%; }' +
+      '.ttd-wrap .right { width: 45%; text-align: left; line-height: 1.45; }' +
+      '.ttd-space { height: ' + paper.ttdH + 'cm; margin: 4pt 0; }' +
+      '.ttd-space img { width: ' + paper.ttdW + 'cm; height: ' + paper.ttdH + 'cm; }' +
+      '.nama { font-weight: bold; text-decoration: underline; margin: 0; }' +
+      '.nip { margin: 0; }' +
+      '.tembusan { margin-top: 18pt; font-size: 11pt; }' +
+      '.tembusan .t { font-weight: bold; text-decoration: underline; margin: 0 0 3pt; }' +
+      '.tembusan p { margin: 0; line-height: 1.4; }' +
       '</style></head><body><div class="Section1">' +
       kopHtml +
-      '<table class="identitas"><tr>' +
+      '<table class="meta"><tr>' +
       '<td class="lbl">Nomor</td><td class="sep">:</td><td>' + escapeHtml(rec.NomorSurat) + '</td>' +
-      '<td style="text-align:right">' + escapeHtml(formatTanggalLengkap(rec.TanggalSurat)) + '</td>' +
+      '<td class="tanggal">' + escapeHtml(formatTanggalLengkap(rec.TanggalSurat)) + '</td>' +
       '</tr><tr>' +
       '<td class="lbl">Lampiran</td><td class="sep">:</td><td>' + escapeHtml(rec.Lampiran || '-') + '</td><td></td>' +
       '</tr><tr>' +
       '<td class="lbl">Perihal</td><td class="sep">:</td><td><b>' + escapeHtml(rec.Perihal || '-') + '</b></td><td></td>' +
       '</tr></table>' +
-      '<p class="judul-surat">' + escapeHtml(rec.Perihal || 'Surat Resmi') + '</p>' +
+      '<p class="judul">' + escapeHtml(rec.Perihal || 'Surat Resmi') + '</p>' +
       '<div class="kepada">Kepada Yth.<br/><b>' + escapeHtml(rec.Tujuan || 'Bapak/Ibu/Saudara') + '</b><br/>di Tempat</div>' +
-      '<p class="body-p">Assalamu\'alaikum Warahmatullahi Wabarakatuh,</p>' +
+      '<div class="isi">' +
+      '<p>Assalamu\'alaikum Warahmatullahi Wabarakatuh,</p>' +
       paragraphs +
-      '<table class="ttd-table"><tr><td style="width:50%"></td><td class="ttd-cell">' +
+      '</div>' +
+      '<table class="ttd-wrap"><tr>' +
+      '<td class="left">&nbsp;</td>' +
+      '<td class="right">' +
       escapeHtml(st.instansiNama || ds.NamaInstansi || '') + ', ' + escapeHtml(formatTanggalLengkap(rec.TanggalSurat)) + '<br/>' +
       escapeHtml(ds.JabatanKepsek || st.kepsekJabatan || 'Kepala Sekolah') + ',' +
-      '<div class="ttd-space">' + ttdImg + stempelImg + '</div>' +
-      '<p class="nama-ttd">' + escapeHtml(ds.NamaKepsek || '................................') + '</p>' +
-      '<p class="nip-ttd">' + escapeHtml(ds.NIKKepsek || '') + '</p>' +
+      ttdHtml +
+      '<p class="nama">' + escapeHtml(ds.NamaKepsek || '................................') + '</p>' +
+      '<p class="nip">' + escapeHtml(ds.NIKKepsek || '') + '</p>' +
       '</td></tr></table>' +
-      '<div class="tembusan"><p class="tembusan-title">Tembusan:</p>' +
-      '<p class="body-p">1. Arsip</p></div>' +
+      '<div class="tembusan"><p class="t">Tembusan:</p><p>1. Arsip</p></div>' +
       '</div></body></html>';
   }
 
@@ -1881,6 +1926,7 @@
         lsSet('settings', state.settings);
         applyTheme(state.settings);
         applyBranding(state.settings);
+        loadBrandImages();
         toast('success', 'Pengaturan tersimpan', 'Branding dan tema berhasil diterapkan.');
         loadPengaturan();
       })
@@ -2076,7 +2122,6 @@
     $('#formDataSurat').addEventListener('submit', submitDataSurat);
     $('#btnResetDataSurat').addEventListener('click', loadDataSurat);
     bindDataSuratUpload('#fileTtd', 'ttd');
-    bindDataSuratUpload('#fileStempel', 'stempel');
     bindDataSuratUpload('#fileKop', 'kop');
 
     /* Surat Keluar */
@@ -2299,6 +2344,7 @@
     /* Terapkan tema cache segera agar tidak berkedip */
     applyTheme(state.settings);
     applyBranding(state.settings);
+    loadBrandImages();
 
     bindSettingsEvents();
     setMode('upload');
