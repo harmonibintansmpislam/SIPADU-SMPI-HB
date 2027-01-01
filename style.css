@@ -75,6 +75,8 @@ table { border-collapse: collapse; border-spacing: 0; }
   --secondary: #ffffff;
   --accent: #2f6fa8;
   --bg-login: none;               /* URL gambar background login */
+  --login-veil-1: rgba(47, 111, 168, .55);   /* lapisan tema (ditimpa runtime) */
+  --login-veil-2: rgba(123, 172, 220, .30);
 
   /* --- teks & permukaan --- */
   --text-color: #243b53;
@@ -831,7 +833,7 @@ textarea.input {
   inset: 0;
   z-index: 0;
   background-image:
-    linear-gradient(135deg, rgba(23, 52, 84, .90), rgba(47, 111, 168, .82)),
+    linear-gradient(135deg, var(--login-veil-1), var(--login-veil-2)),
     var(--bg-login);
   background-size: cover;
   background-position: center;
