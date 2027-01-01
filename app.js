@@ -411,9 +411,33 @@
     root.style.setProperty('--text-color', textColor);
     root.style.setProperty('--soft', settings.themeSoft || hexToRgba(primary, 0.07));
 
-    var bg = state.brandImages.background || settings.backgroundUrl || '';
+    /* Lapisan tembus pandang halaman login mengikuti warna tema */
+    root.style.setProperty('--login-veil-1', hexToRgba(accent, 0.55));
+    root.style.setProperty('--login-veil-2', hexToRgba(primary, 0.30));
+
+    var bg = brandUrl(state.brandImages.background, settings.backgroundUrl, settings.backgroundId);
     root.style.setProperty('--bg-login', bg ? 'url("' + bg + '")' : 'none');
     document.body.style.background = secondary;
+  }
+
+  /* Susun URL gambar tampilan: utamakan data URL (paling andal), lalu ubah
+     tautan Google Drive menjadi bentuk lh3 yang dapat dirender browser. */
+  function brandUrl(dataUrl, url, id) {
+    if (dataUrl) return dataUrl;
+    var direct = toDirectImageUrl(url);
+    if (direct) return direct;
+    return id ? 'https://lh3.googleusercontent.com/d/' + id : '';
+  }
+
+  function toDirectImageUrl(url) {
+    var s = String(url || '');
+    if (!s) return '';
+    if (s.indexOf('data:') === 0) return s;
+    if (s.indexOf('drive.google.com') !== -1) {
+      var m = s.match(/[-\w]{25,}/);
+      if (m) return 'https://lh3.googleusercontent.com/d/' + m[0];
+    }
+    return s;
   }
 
   function applyBranding(s) {
@@ -421,8 +445,8 @@
     var appName = settings.appName || 'SIPADU';
     var appSubtitle = settings.appSubtitle || (CFG.APP_FULL_NAME || 'Sistem Persuratan & Arsip Terpadu');
     var instansi = settings.instansiNama || 'Nama Instansi';
-    var logo = state.brandImages.logo || settings.logoUrl || '';
-    var logoId = settings.logoId || '';
+    var logo = brandUrl(state.brandImages.logo, settings.logoUrl, settings.logoId);
+    var logoBackup = state.brandImages.logo || '';
 
     document.title = appName + ' — ' + appSubtitle;
 
@@ -439,9 +463,13 @@
 
     var dLogo = document.querySelectorAll('#loginLogo, #loginLogoMobile, #sidebarLogo');
     Array.prototype.forEach.call(dLogo, function (img) {
-      img.src = logo;
-      img.onerror = function () { img.style.visibility = 'hidden'; };
+      img.style.visibility = 'hidden';
       img.onload = function () { img.style.visibility = 'visible'; };
+      img.onerror = function () {
+        if (logoBackup && img.src !== logoBackup) { img.src = logoBackup; }
+        else { img.style.visibility = 'hidden'; }
+      };
+      img.src = logo || '';
     });
 
     var themeColor = $('#themeColorMeta') || document.querySelector('meta[name="theme-color"]');
@@ -460,6 +488,7 @@
     return api('getBranding', {}, { silent: true })
       .then(function (res) {
         state.brandImages = (res && res.images) ? res.images : { logo: '', background: '' };
+        lsSet('brand_images', state.brandImages);
         applyTheme(state.settings);
         applyBranding(state.settings);
         return true;
@@ -1157,9 +1186,12 @@
     var isTemplate = mode === 'template';
     $('#skIsiWrap').classList.toggle('is-hidden', !isTemplate);
     $('#skFileWrap').classList.toggle('is-hidden', isTemplate);
-    setText('#btnSimpanSKLabel', isTemplate ? 'Simpan Surat' : 'Simpan Surat Keluar');
+    /* Mode template hanya mengunduh template Word (tidak masuk daftar antrian);
+       mode upload menyimpan surat jadi ke daftar untuk ditinjau. */
+    var btnSave = $('#btnSimpanSuratKeluar');
     var btnWord = $('#btnSimpanDownloadWord');
-    if (btnWord) btnWord.classList.toggle('is-hidden', !(isTemplate && state.user && state.user.Role === ROLE_ADMIN));
+    if (btnSave) btnSave.classList.toggle('is-hidden', isTemplate);
+    if (btnWord) btnWord.classList.toggle('is-hidden', !isTemplate);
   }
 
   function loadSuratKeluar() {
@@ -1253,7 +1285,7 @@
   function validateSuratKeluar(payload) {
     if (!payload.klasifikasiKode) { toast('warn', 'Data belum lengkap', 'Pilih klasifikasi surat terlebih dahulu.'); return false; }
     if (!String(payload.perihal || '').trim()) { toast('warn', 'Data belum lengkap', 'Perihal surat wajib diisi.'); return false; }
-    if (state.mode === 'upload' && !state.tempFiles.sk) {
+    if (!state.tempFiles.sk) {
       toast('warn', 'File belum dipilih', 'Unggah file surat jadi terlebih dahulu.');
       return false;
     }
@@ -1278,44 +1310,61 @@
 
     var btn = $('#btnSimpanSuratKeluar');
     btn.disabled = true;
+    payload.file = state.tempFiles.sk;
 
-    var req;
-    if (state.mode === 'upload') {
-      payload.file = state.tempFiles.sk;
-      req = api('saveSuratKeluarManual', payload, { loaderText: 'Mengunggah & menyimpan surat…' });
-    } else {
-      req = api('saveSuratKeluarTemplate', payload, { loaderText: 'Membuat surat dari template…' });
-    }
-
-    req.then(function (res) {
-      toast('success', 'Berhasil', res.message);
-      resetSuratKeluarForm();
-      loadSuratKeluar();
-      refreshNotif();
-    })
-      .catch(function (err) { toast('error', 'Gagal menyimpan', err.message); })
-      .finally(function () { btn.disabled = false; });
-  }
-
-  function submitAndDownloadWord() {
-    var payload = collectSuratKeluarForm();
-    if (!validateSuratKeluar(payload)) return;
-
-    var btn = $('#btnSimpanDownloadWord');
-    btn.disabled = true;
-
-    api('saveSuratKeluarTemplate', payload, { loaderText: 'Menyiapkan dokumen Word…' })
+    api('saveSuratKeluarManual', payload, { loaderText: 'Mengunggah & menyimpan surat…' })
       .then(function (res) {
-        toast('success', 'Surat dibuat', res.message);
-        return generateWordFromRecord(res.surat);
-      })
-      .then(function () {
+        toast('success', 'Berhasil', res.message);
         resetSuratKeluarForm();
         loadSuratKeluar();
         refreshNotif();
       })
-      .catch(function (err) { toast('error', 'Gagal membuat dokumen', err.message); })
+      .catch(function (err) { toast('error', 'Gagal menyimpan', err.message); })
       .finally(function () { btn.disabled = false; });
+  }
+
+  /* Ambil nomor surat berikutnya (hanya pratinjau, tidak memakai nomor). */
+  function resolvePreviewNomor() {
+    var kode = $('#skKlasifikasi').value;
+    if (!kode) return Promise.resolve('');
+    return api('previewNomorSurat', {
+      tahun: state.tahun,
+      klasifikasiKode: kode,
+      tanggalSurat: $('#skTanggal').value || todayISO()
+    }, { silent: true })
+      .then(function (res) { return res.nomorSurat || ''; })
+      .catch(function () { return ''; });
+  }
+
+  /* Mode Generate Template: murni membuat berkas Word untuk diedit, TIDAK
+     menyimpan ke daftar antrian surat. Administrator mengunggah kembali hasil
+     akhirnya melalui mode "Upload Manual" agar dapat ditinjau. */
+  function submitAndDownloadWord() {
+    var payload = collectSuratKeluarForm();
+    if (!payload.klasifikasiKode) { toast('warn', 'Data belum lengkap', 'Pilih klasifikasi surat terlebih dahulu.'); return; }
+    if (!String(payload.perihal || '').trim()) { toast('warn', 'Data belum lengkap', 'Perihal surat wajib diisi.'); return; }
+
+    var btn = $('#btnSimpanDownloadWord');
+    btn.disabled = true;
+    loader(true, 'Menyiapkan template surat…');
+
+    resolvePreviewNomor()
+      .then(function (nomor) {
+        return getTemplateAssets().then(function (assets) {
+          downloadWord({
+            NomorSurat: nomor || '(nomor belum dibuat)',
+            TanggalSurat: payload.tanggalSurat,
+            Perihal: payload.perihal,
+            Tujuan: payload.tujuan,
+            Lampiran: payload.lampiran,
+            IsiSurat: payload.isiSurat,
+            UkuranKertas: payload.ukuranKertas
+          }, assets);
+          toast('success', 'Template diunduh', 'Edit dokumen Word, lalu unggah kembali melalui mode "Upload Manual".');
+        });
+      })
+      .catch(function (err) { toast('error', 'Gagal membuat template', err.message); })
+      .finally(function () { loader(false); btn.disabled = false; });
   }
 
   function openReview(id) {
@@ -1881,20 +1930,23 @@
     var btn = $('#btnSimpanPengaturan');
     btn.disabled = true;
 
+    var logoFile = state.brandFiles.logo;
+    var bgFile = state.brandFiles.background;
+
     var tasks = [
-      state.brandFiles.logo
+      logoFile
         ? api('uploadFile', {
-          dataBase64: state.brandFiles.logo.dataBase64,
+          dataBase64: logoFile.dataBase64,
           fileName: 'LOGO-' + slugify($('#setSingkatan').value || 'INSTANSI') + '-' + Date.now() + '.png',
-          mimeType: state.brandFiles.logo.mimeType,
+          mimeType: logoFile.mimeType,
           kategori: 'Branding'
         }, { silent: true })
         : Promise.resolve(null),
-      state.brandFiles.background
+      bgFile
         ? api('uploadFile', {
-          dataBase64: state.brandFiles.background.dataBase64,
+          dataBase64: bgFile.dataBase64,
           fileName: 'BACKGROUND-' + slugify($('#setSingkatan').value || 'INSTANSI') + '-' + Date.now() + '.png',
-          mimeType: state.brandFiles.background.mimeType,
+          mimeType: bgFile.mimeType,
           kategori: 'Branding'
         }, { silent: true })
         : Promise.resolve(null)
@@ -1915,13 +1967,19 @@
           themeAccent: $('#txtAccent').value,
           driveFolderUrl: $('#setDriveFolder').value
         };
-        if (files[0]) { patch.logoUrl = files[0].url; patch.logoId = files[0].id; }
-        if (files[1]) { patch.backgroundUrl = files[1].url; patch.backgroundId = files[1].id; }
+        var logoRes = files[0] ? files[0].file : null;
+        var bgRes = files[1] ? files[1].file : null;
+        if (logoRes) { patch.logoUrl = logoRes.url; patch.logoId = logoRes.id; }
+        if (bgRes) { patch.backgroundUrl = bgRes.url; patch.backgroundId = bgRes.id; }
 
         return api('saveSettings', { settings: patch }, { silent: true });
       })
       .then(function (res) {
         state.settings = res.settings;
+        /* Terapkan gambar baru segera tanpa menunggu pengambilan ulang dari server */
+        if (logoFile) state.brandImages.logo = 'data:' + logoFile.mimeType + ';base64,' + logoFile.dataBase64;
+        if (bgFile) state.brandImages.background = 'data:' + bgFile.mimeType + ';base64,' + bgFile.dataBase64;
+        lsSet('brand_images', state.brandImages);
         state.brandFiles = { logo: null, background: null };
         lsSet('settings', state.settings);
         applyTheme(state.settings);
@@ -2340,6 +2398,7 @@
     state.scriptUrl = lsGet('script_url', DEFAULT_SCRIPT_URL) || DEFAULT_SCRIPT_URL;
     state.settings = lsGet('settings', {}) || {};
     state.years = lsGet('years', ['2027']) || ['2027'];
+    state.brandImages = lsGet('brand_images', { logo: '', background: '' }) || { logo: '', background: '' };
 
     /* Terapkan tema cache segera agar tidak berkedip */
     applyTheme(state.settings);
