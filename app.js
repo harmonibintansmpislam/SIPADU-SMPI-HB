@@ -45,13 +45,13 @@
     'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
   var BULAN_ROMAWI = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII'];
 
-  /* Ukuran kertas & dimensi gambar surat.
-     Dimensi px mengikuti standar 300 DPI lalu dikonversi ke cm untuk dokumen Word:
-     kop A4 = 2008 x 354 px (17,00 x 3,00 cm) | kop F4 = 2067 x 354 px (17,50 x 3,00 cm)
-     tanda tangan + stempel = 945 x 472 px (8,00 x 4,00 cm) */
+  /* Ukuran kertas & dimensi gambar surat pada dokumen Word.
+     Kop menempel penuh ke atas & samping (selebar kertas):
+       A4 2008x354 px -> 21,0 x 3,70 cm   |   F4 2067x354 px -> 21,5 x 3,68 cm
+     Tanda tangan + stempel 945x472 px -> 8,00 x 4,00 cm */
   var PAPER = {
-    A4: { size: '21.0cm 29.7cm', kopW: 17.00, kopH: 3.00, ttdW: 8.00, ttdH: 4.00 },
-    F4: { size: '21.5cm 33.0cm', kopW: 17.50, kopH: 3.00, ttdW: 8.00, ttdH: 4.00 }
+    A4: { size: '21.0cm 29.7cm', kopW: 21.0, kopH: 3.70, ttdW: 8.00, ttdH: 4.00 },
+    F4: { size: '21.5cm 33.0cm', kopW: 21.5, kopH: 3.68, ttdW: 8.00, ttdH: 4.00 }
   };
 
   var PAGE_META = {
@@ -412,8 +412,8 @@
     root.style.setProperty('--soft', settings.themeSoft || hexToRgba(primary, 0.07));
 
     /* Lapisan tembus pandang halaman login mengikuti warna tema */
-    root.style.setProperty('--login-veil-1', hexToRgba(accent, 0.55));
-    root.style.setProperty('--login-veil-2', hexToRgba(primary, 0.30));
+    root.style.setProperty('--login-veil-1', hexToRgba(accent, 0.66));
+    root.style.setProperty('--login-veil-2', hexToRgba(primary, 0.48));
 
     var bg = brandUrl(state.brandImages.background, settings.backgroundUrl, settings.backgroundId);
     root.style.setProperty('--bg-login', bg ? 'url("' + bg + '")' : 'none');
@@ -1079,9 +1079,6 @@
         $('#dsInstansi').value = d.NamaInstansi || '';
         $('#dsSingkatan').value = d.SingkatanInstansi || '';
         $('#dsAlamat').value = d.AlamatInstansi || '';
-        $('#dsTelepon').value = d.Telepon || '';
-        $('#dsEmail').value = d.Email || '';
-        $('#dsWebsite').value = d.Website || '';
 
         setImage('#prevTtd', driveImage(d.TtdUrl || d.StempelUrl, d.TtdId || d.StempelId, 500));
         setImage('#prevKop', driveImage(d.KopUrl, d.KopId, 900));
@@ -1145,10 +1142,7 @@
         JabatanKepsek: $('#dsJabatan').value,
         NamaInstansi: $('#dsInstansi').value,
         SingkatanInstansi: $('#dsSingkatan').value,
-        AlamatInstansi: $('#dsAlamat').value,
-        Telepon: $('#dsTelepon').value,
-        Email: $('#dsEmail').value,
-        Website: $('#dsWebsite').value
+        AlamatInstansi: $('#dsAlamat').value
       };
       if (files[0]) { payload.TtdId = files[0].id; payload.TtdUrl = files[0].url; }
       if (files[1]) { payload.KopId = files[1].id; payload.KopUrl = files[1].url; }
@@ -1476,9 +1470,9 @@
       'div.Section1 { page: Section1; }' +
       'body { font-family: "Times New Roman", Times, serif; font-size: 12pt; line-height: 1.4; color: #000; }' +
       'p { margin: 0; }' +
-      '.kop { text-align: center; margin: 0; }' +
+      '.kop { text-align: center; margin: -2.0cm -2.0cm 0 -2.0cm; }' +
       '.kop img { width: ' + paper.kopW + 'cm; height: ' + paper.kopH + 'cm; }' +
-      '.kop-fallback { text-align: center; border-bottom: 2pt solid #000; padding-bottom: 6pt; margin-bottom: 12pt; }' +
+      '.kop-fallback { text-align: center; border-bottom: 2pt solid #000; padding-bottom: 6pt; margin: -2.0cm -2.0cm 12pt -2.0cm; }' +
       '.kop-fallback h3 { margin: 0; font-size: 16pt; text-transform: uppercase; }' +
       '.kop-fallback p { margin: 2pt 0 0; font-size: 10pt; }' +
       '.meta { width: 100%; border-collapse: collapse; margin: 12pt 0 0; font-size: 12pt; }' +
@@ -1520,7 +1514,7 @@
       '<table class="ttd-wrap"><tr>' +
       '<td class="left">&nbsp;</td>' +
       '<td class="right">' +
-      escapeHtml(st.instansiNama || ds.NamaInstansi || '') + ', ' + escapeHtml(formatTanggalLengkap(rec.TanggalSurat)) + '<br/>' +
+      escapeHtml(ds.AlamatInstansi || st.instansiAlamat || '') + ', ' + escapeHtml(formatTanggalLengkap(rec.TanggalSurat)) + '<br/>' +
       escapeHtml(ds.JabatanKepsek || st.kepsekJabatan || 'Kepala Sekolah') + ',' +
       ttdHtml +
       '<p class="nama">' + escapeHtml(ds.NamaKepsek || '................................') + '</p>' +
