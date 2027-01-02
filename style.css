@@ -75,8 +75,8 @@ table { border-collapse: collapse; border-spacing: 0; }
   --secondary: #ffffff;
   --accent: #2f6fa8;
   --bg-login: none;               /* URL gambar background login */
-  --login-veil-1: rgba(47, 111, 168, .55);   /* lapisan tema (ditimpa runtime) */
-  --login-veil-2: rgba(123, 172, 220, .30);
+  --login-veil-1: rgba(47, 111, 168, .66);   /* lapisan tema (ditimpa runtime) */
+  --login-veil-2: rgba(123, 172, 220, .48);
 
   /* --- teks & permukaan --- */
   --text-color: #243b53;
@@ -832,6 +832,7 @@ textarea.input {
   position: absolute;
   inset: 0;
   z-index: 0;
+  background-color: var(--accent);
   background-image:
     linear-gradient(135deg, var(--login-veil-1), var(--login-veil-2)),
     var(--bg-login);
@@ -859,6 +860,7 @@ textarea.input {
   gap: 22px;
   padding: 40px 34px;
   color: #ffffff;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, .45), 0 4px 18px rgba(0, 0, 0, .35);
   animation: fadeIn .5s ease both;
 }
 .login-brand-top {
@@ -867,18 +869,18 @@ textarea.input {
   gap: 12px;
 }
 .login-logo {
-  width: 46px;
-  height: 46px;
+  width: 64px;
+  height: 64px;
   object-fit: contain;
   background: rgba(255, 255, 255, .18);
-  border-radius: 12px;
-  padding: 4px;
+  border-radius: 16px;
+  padding: 6px;
 }
 .login-logo:not([src]),
 .login-logo[src=""] { display: none; }
 
 .login-brand-name {
-  font-size: 22px;
+  font-size: 30px;
   font-weight: 800;
   letter-spacing: .5px;
 }
